@@ -1,0 +1,15 @@
+flowchart TD
+    A[User CLI Goal & Flags] --> B[Load Local LLM<br/>Qwen2.5-1.5B-Instruct]
+    B --> C[Planner: build_plan]
+    C -->|Valid JSON| D[Display Execution Plan]
+    C -->|Parse/Validation Error| E[Fallback Default Plan]
+    E --> D
+    D --> F[Tool 1: execute_search_with_recovery]
+    F -->|Success| H[Collect Web Snippets]
+    F -->|Timeout / Failure| G[Sanitize Query & Retry Once]
+    G -->|Recovered| H
+    G -->|Retry Failed| I[Empty Results + Failure Trace]
+    H --> J[Tool 2: evaluate_math<br/>AST Whitelist Calculator]
+    I --> J
+    J --> K[Synthesize Markdown Report]
+    K --> L[Print Report & JSON Trace]
